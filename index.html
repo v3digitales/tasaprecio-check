@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TasaPrecio Check — Tasador Real y Detector Anti-Estafas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0F172A;
+      --glass: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.22);
+      --cyan: #06B6D4;
+      --amber: #F59E0B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(6,182,212,0.16), transparent 40%),
+                  radial-gradient(circle at 85% 80%, rgba(245,158,11,0.12), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .logo span { color: var(--cyan); }
+    .tag {
+      font-size: 0.78rem; padding: 5px 12px; border-radius: 999px;
+      background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.35); color: var(--cyan);
+    }
+    .hero { margin-top: 28px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; align-items: stretch; }
+    @media (max-width: 840px) { .hero { grid-template-columns: 1fr; } }
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+    }
+    .hero h1 { font-size: clamp(1.75rem, 3.2vw, 2.45rem); line-height: 1.15; margin-bottom: 12px; }
+    .hero p { color: var(--muted); margin-bottom: 18px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; border-radius: 10px; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; border: none; text-decoration: none; transition: 0.15s ease;
+    }
+    .btn-cyan { background: var(--cyan); color: #082F49; width: 100%; }
+    .btn-cyan:hover { filter: brightness(1.1); }
+    .btn-ghost {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      width: 100%; margin-top: 10px;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+    .workspace { margin-top: 24px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 22px; }
+    @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    select, input[type="number"], input[type="range"], input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(15,23,42,0.85); color: var(--text);
+      font-family: inherit; font-size: 0.95rem;
+    }
+    .result-grid {
+      margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .stat-box {
+      background: rgba(15,23,42,0.8); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .stat-box small { display: block; color: var(--muted); font-size: 0.75rem; }
+    .stat-box strong { display: block; font-size: 1.25rem; margin-top: 4px; color: var(--cyan); }
+    .scam-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .scam-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+      background: rgba(15,23,42,0.65); border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.88rem; cursor: pointer;
+    }
+    .risk-banner {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-weight: 700;
+      background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.35); color: var(--cyan);
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.75);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal { max-width: 440px; width: 100%; }
+    footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 40px; }
+  </style>
+  <meta name="description" content="TasaPrecio Check — Tasador Real y Detector Anti-Estafas — Herramienta y portal web optimizado para España." />
+  <link rel="canonical" href="https://tasaprecio-check.pages.dev/" />
+  <meta property="og:title" content="TasaPrecio Check — Tasador Real y Detector Anti-Estafas" />
+  <meta property="og:description" content="TasaPrecio Check — Tasador Real y Detector Anti-Estafas — Herramienta y portal web optimizado para España." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TasaPrecio Check — Tasador Real y Detector Anti-Estafas" />
+  <meta name="twitter:description" content="TasaPrecio Check — Tasador Real y Detector Anti-Estafas — Herramienta y portal web optimizado para España." />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "TasaPrecio Check — Tasador Real y Detector Anti-Estafas", "url": "https://tasaprecio-check.pages.dev", "description": "TasaPrecio Check — Tasador Real y Detector Anti-Estafas — Herramienta y portal web optimizado para España.", "inLanguage": "es-ES"}</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">⚡ TasaPrecio<span>Check</span></div>
+      <span class="tag mono">IMEI · BATTERY · ANTI-SCAM ENGINE</span>
+    </header>
+
+    <section class="hero">
+      <div class="glass-card">
+        <h1>Calcula el precio justo de segunda mano y detecta estafas al instante</h1>
+        <p>Antes de pagar por un móvil, portátil o consola en Wallapop o Vinted, estima su valor real de mercado según desgaste y batería, y pasa el radar de riesgo.</p>
+        <div class="mono" style="font-size:0.84rem;color:var(--amber);">● 15 puntos técnicos de inspección + contrato legal entre particulares</div>
+      </div>
+      <div class="glass-card" style="border-color: rgba(6,182,212,0.45);">
+        <h3 style="color:var(--cyan);margin-bottom:8px;">Pack Compra Segura + Contrato</h3>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:16px;">Llévate la Checklist Técnica de 15 puntos (IMEI, iCloud, FRP, pantalla, batería) + Contrato Legal de Compraventa entre particulares listo para firmar.</p>
+        <a class="btn btn-cyan" href="#" onclick="return false;"  rel="noopener">Próximamente</a>
+        <button class="btn btn-ghost" onclick="openModal()">🔑 Tengo código de acceso</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="glass-card">
+        <h2>1. Tasador de Precio Justo</h2>
+        <label for="cat">Categoría del dispositivo</label>
+        <select id="cat" onchange="calcPrice()">
+          <option value="1">iPhone / Smartphone Gama Alta</option>
+          <option value="0.95">Portátil / MacBook / Ultrabook</option>
+          <option value="0.9">Consola (PS5 / Switch / Xbox)</option>
+          <option value="0.92">Cámara / Objetivo</option>
+        </select>
+
+        <label for="newPrice">Precio nuevo en tienda hoy (€)</label>
+        <input id="newPrice" type="number" value="900" min="50" max="6000" oninput="calcPrice()" />
+
+        <label for="cond">Estado estético</label>
+        <select id="cond" onchange="calcPrice()">
+          <option value="0.74">Como nuevo (sin marcas)</option>
+          <option value="0.65" selected>Muy bueno (micro-marcas)</option>
+          <option value="0.54">Bueno (desgaste visible)</option>
+          <option value="0.40">Con golpes o pantalla tocada</option>
+        </select>
+
+        <label for="bat">Salud de batería: <span id="batVal" class="mono" style="color:var(--cyan);">88%</span></label>
+        <input id="bat" type="range" min="60" max="100" value="88" oninput="document.getElementById('batVal').textContent=this.value+'%';calcPrice()" />
+
+        <label for="acc">Accesorios y factura</label>
+        <select id="acc" onchange="calcPrice()">
+          <option value="1.05">Caja + Factura original + Cargador</option>
+          <option value="1.0">Solo cargador original</option>
+          <option value="0.92">Sin caja ni accesorios</option>
+        </select>
+
+        <div class="result-grid">
+          <div class="stat-box"><small>Oferta mínima</small><strong id="pMin" class="mono">0 €</strong></div>
+          <div class="stat-box" style="border-color:var(--cyan);"><small>Precio justo</small><strong id="pFair" class="mono">0 €</strong></div>
+          <div class="stat-box"><small>Tope máximo</small><strong id="pMax" class="mono">0 €</strong></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h2>2. Test de Riesgo en Wallapop / Vinted</h2>
+        <p style="font-size:0.86rem;color:var(--muted);">Marca si el vendedor cumple alguna de estas señales:</p>
+        <div class="scam-list">
+          <label class="scam-item"><input type="checkbox" class="scam-cb" onchange="calcRisk()"> Pide hablar por WhatsApp y pagar por Bizum fuera de la app</label>
+          <label class="scam-item"><input type="checkbox" class="scam-cb" onchange="calcRisk()"> Precio un 40-50% más barato sin motivo claro</label>
+          <label class="scam-item"><input type="checkbox" class="scam-cb" onchange="calcRisk()"> Perfil nuevo sin valoraciones o fotos de catálogo</label>
+          <label class="scam-item"><input type="checkbox" class="scam-cb" onchange="calcRisk()"> Envía un enlace externo para "confirmar el pago"</label>
+          <label class="scam-item"><input type="checkbox" class="scam-cb" onchange="calcRisk()"> Se niega a dar el IMEI / número de serie antes de pagar</label>
+        </div>
+        <div id="riskBanner" class="risk-banner mono">RIESGO BAJO — Revisa IMEI y batería antes de pagar</div>
+      </div>
+    </section>
+
+    <footer>TasaPrecio Check · Estimación orientativa de mercado de segunda mano en España.</footer>
+  </div>
+
+  <div id="modalBg" class="modal-bg">
+    <div class="glass-card modal">
+      <h3>Desbloquear Pack Compra Segura</h3>
+      <p style="font-size:0.88rem;color:var(--muted);margin:8px 0 12px;">Introduce tu código de Ko-fi para descargar la Checklist de 15 puntos y el Contrato Legal de Compraventa.</p>
+      <input id="codeIn" type="text" placeholder="Ej: TASA2026" style="text-transform:uppercase;margin-bottom:10px;" />
+      <div id="err" style="color:#F87171;font-size:0.84rem;display:none;margin-bottom:8px;">Código incorrecto. Verifica tu compra en Ko-fi.</div>
+      <div id="ok" style="color:var(--cyan);font-size:0.86rem;display:none;margin-bottom:8px;">✓ Código válido. Descargando pack...</div>
+      <button class="btn btn-cyan" onclick="unlock()">Validar y Descargar</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    function calcPrice() {
+      const base = parseFloat(document.getElementById('newPrice').value) || 0;
+      const cat = parseFloat(document.getElementById('cat').value);
+      const cond = parseFloat(document.getElementById('cond').value);
+      const bat = parseInt(document.getElementById('bat').value, 10);
+      const acc = parseFloat(document.getElementById('acc').value);
+      const batFactor = bat >= 90 ? 1.03 : (bat >= 80 ? 0.98 : 0.86);
+      const fair = Math.round(base * cat * cond * batFactor * acc);
+      document.getElementById('pMin').textContent = Math.round(fair * 0.88) + ' €';
+      document.getElementById('pFair').textContent = fair + ' €';
+      document.getElementById('pMax').textContent = Math.round(fair * 1.1) + ' €';
+    }
+
+    function calcRisk() {
+      const checks = document.querySelectorAll('.scam-cb:checked').length;
+      const b = document.getElementById('riskBanner');
+      if (checks === 0) {
+        b.style.color = '#06B6D4'; b.style.borderColor = 'rgba(6,182,212,0.4)'; b.style.background = 'rgba(6,182,212,0.12)';
+        b.textContent = 'RIESGO BAJO — Revisa IMEI y batería antes de pagar';
+      } else if (checks === 1) {
+        b.style.color = '#F59E0B'; b.style.borderColor = 'rgba(245,158,11,0.5)'; b.style.background = 'rgba(245,158,11,0.15)';
+        b.textContent = 'PRECAUCIÓN — Exige pago protegido dentro de la plataforma';
+      } else {
+        b.style.color = '#F87171'; b.style.borderColor = 'rgba(248,113,113,0.6)'; b.style.background = 'rgba(239,68,68,0.18)';
+        b.textContent = 'ALTO RIESGO DE ESTAFA — Cancela la operación de inmediato';
+      }
+    }
+
+    function openModal() { document.getElementById('modalBg').style.display = 'flex'; }
+    function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
+
+    function unlock() {
+      const code = document.getElementById('codeIn').value.trim().toUpperCase();
+      if (code !== 'TASA2026') {
+        document.getElementById('err').style.display = 'block';
+        document.getElementById('ok').style.display = 'none';
+        return;
+      }
+      document.getElementById('err').style.display = 'none';
+      document.getElementById('ok').style.display = 'block';
+      const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Checklist 15 Puntos y Contrato Compraventa Electrónica</title>
+      <style>body{font-family:Arial,sans-serif;max-width:850px;margin:30px auto;padding:0 20px;color:#0F172A;line-height:1.55}
+      h1,h2{color:#0E7490}ul{padding-left:20px}li{margin-bottom:6px}.contract{border:1px solid #94A3B8;padding:20px;border-radius:8px;margin-top:24px}</style></head>
+      <body><h1>Checklist Técnica de 15 Puntos (Segunda Mano)</h1>
+      <ol>
+        <li>Verificar IMEI / Número de serie en la web oficial del fabricante (sin reporte de robo).</li>
+        <li>Comprobar que Buscar mi iPhone (iCloud), Google FRP o cuenta Microsoft están desactivados.</li>
+        <li>Revisar salud de batería en Ajustes (ideal >85% en móviles).</li>
+        <li>Inspeccionar pantalla en blanco y negro puro para descartar píxeles muertos o quemados OLED.</li>
+        <li>Probar respuesta táctil arrastrando un icono por toda la pantalla.</li>
+        <li>Verificar Face ID, Touch ID o sensor de huellas.</li>
+        <li>Probar altavoz superior, inferior y micrófono grabando nota de voz.</li>
+        <li>Probar todas las cámaras y enfoque.</li>
+        <li>Comprobar Wi-Fi, Bluetooth, GPS y datos móviles con tu propia SIM.</li>
+        <li>Probar puerto de carga moviendo suavemente el cable.</li>
+        <li>En portátiles: teclado completo, trackpad, bisagras y ventiladores.</li>
+        <li>En consolas: lector de discos, drift de mandos y conexión online sin baneo.</li>
+        <li>Revisar tornillos para detectar aperturas o reparaciones previas.</li>
+        <li>Solicitar factura original para comprobar procedencia y garantía.</li>
+        <li>Pagar únicamente tras completar las pruebas en persona o con envío protegido.</li>
+      </ol>
+      <div class="contract"><h2>Contrato de Compraventa de Dispositivo Electrónico entre Particulares</h2>
+      <p>En _________________________, a ____ de _________________ de 202___.</p>
+      <p><strong>VENDEDOR:</strong> D./Dña. ______________________________ con DNI/NIE ______________ y domicilio en _____________________________________.</p>
+      <p><strong>COMPRADOR:</strong> D./Dña. ______________________________ con DNI/NIE ______________ y domicilio en _____________________________________.</p>
+      <p><strong>OBJETO:</strong> Dispositivo ______________________________ | Marca/Modelo: ________________________ | N.º Serie / IMEI: ________________________.</p>
+      <p><strong>PRECIO:</strong> _____________ EUR abonados mediante ____________________. El Vendedor declara que el equipo está libre de cargas, bloqueos (iCloud/Google) y reportes, respondiendo por vicios ocultos según el art. 1484 del Código Civil.</p>
+      <p style="margin-top:34px;">Fdo. EL VENDEDOR: ______________________ &nbsp;&nbsp;&nbsp;&nbsp; Fdo. EL COMPRADOR: ______________________</p></div>
+      <p style="margin-top:20px;font-size:13px;color:#475569;">Pulsa Ctrl+P para imprimir o guardar como PDF.</p>
+<div id="imperio-legal-bar" style="margin:24px auto 12px;padding:12px 16px;max-width:1100px;font-size:12px;line-height:1.5;color:#94a3b8;border-top:1px solid rgba(148,163,184,0.2);text-align:center;">
+  <span>Aviso Legal · Política de Privacidad · Uso de Cookies técnicas.</span>
+  <span> En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.</span>
+</div>
+</body></html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Checklist_15_Puntos_y_Contrato_Electronica_2026.html';
+      a.click();
+    }
+
+    calcPrice();
+  </script>
+</body>
+</html>
