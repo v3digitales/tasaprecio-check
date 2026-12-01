@@ -188,7 +188,7 @@
     <div class="glass-card modal">
       <h3>Desbloquear Pack Compra Segura</h3>
       <p style="font-size:0.88rem;color:var(--muted);margin:8px 0 12px;">Introduce tu código de Ko-fi para descargar la Checklist de 15 puntos y el Contrato Legal de Compraventa.</p>
-      <input id="codeIn" type="text" placeholder="Ej: TASA2026" style="text-transform:uppercase;margin-bottom:10px;" />
+      <input id="codeIn" type="text" placeholder="Introduce tu código de Ko-fi" style="text-transform:uppercase;margin-bottom:10px;" />
       <div id="err" style="color:#F87171;font-size:0.84rem;display:none;margin-bottom:8px;">Código incorrecto. Verifica tu compra en Ko-fi.</div>
       <div id="ok" style="color:var(--cyan);font-size:0.86rem;display:none;margin-bottom:8px;">✓ Código válido. Descargando pack...</div>
       <button class="btn btn-cyan" onclick="unlock()">Validar y Descargar</button>
@@ -228,9 +228,10 @@
     function openModal() { document.getElementById('modalBg').style.display = 'flex'; }
     function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
 
-    function unlock() {
+    async function _v3Sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function unlock() {
       const code = document.getElementById('codeIn').value.trim().toUpperCase();
-      if (code !== 'TASA2026') {
+      if (await _v3Sha256(code) !== '03ebb44b199c3c15e708b23c0748aae656a041ec14cb42c979bfb28f73c9faa1') {
         document.getElementById('err').style.display = 'block';
         document.getElementById('ok').style.display = 'none';
         return;
