@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://tasaprecio-check.pages.dev/sitemap.xml
-Disallow: /.env
-Disallow: /.git/
-Disallow: /.dev/
+
+Sitemap: https://v3digitales.github.io/tasaprecio-check/sitemap.xml
